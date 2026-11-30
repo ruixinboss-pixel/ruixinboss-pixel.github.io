@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- 搜尋引擎顯示的標題與簡介 -->
-    <title>材料成本計算器</title>
-    <meta name="description" content="提供鋁合金、不鏽鋼、銅、鐵等常見金屬材質的線上重量與成本計算工具。支援板材、圓棒、管材尺寸快速換算與單價估算。">
-    <meta name="keywords" content="金屬計算器, 材料成本計算, 鋁合金重量計算, 不鏽鋼換算, 鋼材重量估算">
+    <title>材料成本計算器｜工業材料密度大全與重量換算</title>
+    <meta name="description" content="提供鋁合金、不鏽鋼、白鐵、鋼材、工程塑膠等常見材質的線上重量與成本計算工具。內附完整工業材料密度大全與工廠常用重量計算公式。">
+    <meta name="keywords" content="金屬計算器, 材料成本計算, 工業材料密度大全, 鋁合金重量計算, 白鐵密度, 鋼材重量估算">
     
     <!-- 社群分享預覽 -->
-    <meta property="og:title" content="材料成本計算器">
-    <meta property="og:description" content="快速估算板材、圓棒、管材重量與單價成本，支援多種金屬密度與單位切換。">
+    <meta property="og:title" content="材料成本計算器｜工業材料密度大全">
+    <meta property="og:description" content="快速估算板材、圓棒、管材重量與單價成本，內附台灣工廠常用鋁材、鋼材、白鐵與塑膠密度參考表。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ruixinboss-pixel.github.io/">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -35,232 +35,559 @@
         }
     </script>
 </head>
-<body class="bg-darkBg text-slate-100 min-h-screen font-sans antialiased pb-24">
+<body class="bg-darkBg text-slate-100 min-h-screen font-sans antialiased pb-24 flex flex-col">
 
-    <!-- 主畫面容器 -->
-    <div id="mainView" class="max-w-md mx-auto p-4 space-y-6">
-        <div class="flex justify-between items-center pt-4">
-            <h1 class="text-xl font-bold tracking-wide">材料成本計算器</h1>
-            <div class="flex space-x-2">
-                <button onclick="switchView('historyView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow hover:bg-inputBg transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    <!-- 全頁式導覽列 Header (與主容器統一 max-w-6xl 對齊) -->
+    <header class="border-b border-borderGray bg-cardBg/85 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="switchView('mainView')">
+                <span class="text-accentYellow text-xl transition-transform group-hover:scale-110">📐</span>
+                <h1 class="text-base sm:text-lg font-bold tracking-wide text-slate-100">材料成本計算器</h1>
+            </div>
+            <nav class="flex items-center space-x-1.5 sm:space-x-2">
+                <button onclick="switchView('mainView')" id="nav-mainView" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-inputBg text-slate-100 hover:bg-borderGray transition">計算器</button>
+                <button onclick="switchView('densityGuideView')" id="nav-densityGuideView" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-inputBg transition">密度大全</button>
+                <button onclick="switchView('historyView')" id="nav-historyView" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-inputBg transition flex items-center">
+                    <svg class="w-4 h-4 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="hidden sm:inline">歷史紀錄</span>
                 </button>
-                <button onclick="switchView('settingsView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow hover:bg-inputBg transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <button onclick="switchView('settingsView')" id="nav-settingsView" class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-inputBg transition flex items-center">
+                    <svg class="w-4 h-4 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="hidden sm:inline">設定</span>
                 </button>
-            </div>
+            </nav>
         </div>
+    </header>
 
-        <!-- 材型選擇 -->
-        <div class="space-y-2">
-            <label class="text-sm font-medium text-slate-400">材型</label>
-            <div class="grid grid-cols-3 gap-2 bg-cardBg p-1 rounded-2xl border border-borderGray">
-                <button onclick="setShape('plate')" id="btn-plate" class="shape-btn py-2.5 rounded-xl text-sm font-medium transition bg-inputBg text-slate-100 shadow">板材</button>
-                <button onclick="setShape('rod')" id="btn-rod" class="shape-btn py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-slate-100">圓棒</button>
-                <button onclick="setShape('tube')" id="btn-tube" class="shape-btn py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-slate-100">管材</button>
-            </div>
-        </div>
+    <!-- 全頁式內容容器 (統一基準 max-w-6xl) -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
 
-        <!-- 材質選擇 -->
-        <div class="space-y-2">
-            <label class="text-sm font-medium text-slate-400">材質選擇</label>
-            <div class="bg-cardBg border border-borderGray rounded-2xl p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition" onclick="switchView('materialSelectorView')">
-                <span id="selectedMaterialText" class="text-slate-200">鋁合金</span>
-                <span class="text-slate-400 flex items-center">密度：<span id="selectedDensityText" class="text-slate-200 ml-1">2.700</span> g/cm³ <span class="ml-2">›</span></span>
-            </div>
-        </div>
+        <!-- 主畫面容器 (12欄網格：左7右5黃金比例) -->
+        <div id="mainView">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- 左側：輸入與設定區 (佔 7 欄) -->
+                <div class="lg:col-span-7 space-y-5 bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-center border-b border-borderGray pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold tracking-wide text-slate-100">參數設定與尺寸</h2>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-inputBg border border-borderGray text-slate-400">目前單位：<strong id="unitBadgeText" class="text-accentYellow">公制 (mm)</strong></span>
+                    </div>
 
-        <!-- 尺寸與單價 -->
-        <div class="space-y-3">
-            <div class="flex justify-between items-center">
-                <label class="text-sm font-medium text-slate-400">尺寸與單價 (<span id="unitLabelIndicator">mm</span>)</label>
-            </div>
-            
-            <div class="text-xs text-accentYellow bg-accentYellow/10 border border-accentYellow/30 p-2.5 rounded-xl space-y-1">
-                <div class="flex items-center space-x-1.5">
-                    <span>提示:</span>
+                    <!-- 材型與材質並排或緊湊排列 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 材型選擇 -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">1. 選擇材型</label>
+                            <div class="grid grid-cols-3 gap-1.5 bg-inputBg p-1.5 rounded-xl border border-borderGray">
+                                <button onclick="setShape('plate')" id="btn-plate" class="shape-btn py-2 rounded-lg text-sm font-medium transition bg-cardBg text-slate-100 shadow">板材</button>
+                                <button onclick="setShape('rod')" id="btn-rod" class="shape-btn py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-slate-100">圓棒</button>
+                                <button onclick="setShape('tube')" id="btn-tube" class="shape-btn py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-slate-100">管材</button>
+                            </div>
+                        </div>
+
+                        <!-- 材質選擇 -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">2. 選擇材質</label>
+                            <div class="bg-inputBg border border-borderGray rounded-xl px-4 py-2.5 flex justify-between items-center cursor-pointer hover:border-accentYellow/50 transition h-[46px]" onclick="switchView('materialSelectorView')">
+                                <span id="selectedMaterialText" class="text-slate-100 font-semibold text-sm truncate">鋁合金</span>
+                                <span class="text-slate-400 flex items-center text-xs shrink-0 ml-2">
+                                    <span id="selectedDensityText" class="text-accentYellow font-mono font-medium mr-1">2.700</span> g/cm³
+                                    <span class="ml-1.5 text-base leading-none">›</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 尺寸與單價 -->
+                    <div class="space-y-3 pt-1">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">3. 輸入尺寸 (<span id="unitLabelIndicator">mm</span>) 與單價</label>
+                            <span class="text-[11px] text-slate-400">按 <kbd class="px-1.5 py-0.5 bg-inputBg border border-borderGray rounded text-slate-300 font-mono">Enter</kbd> 自動跳下一格</span>
+                        </div>
+
+                        <div id="dimensionInputsContainer" class="grid grid-cols-3 gap-3"></div>
+
+                        <div class="relative flex items-center pt-1">
+                            <input type="number" id="unitPrice" placeholder="材料單價 (元 / kg)" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 pl-4 pr-12 text-center text-slate-100 font-mono focus:outline-none focus:border-accentYellow placeholder-slate-500 transition-all duration-200" onkeydown="handleEnter(event, 'unitPrice')">
+                            <button onclick="toggleLockPrice()" id="lockBtn" class="absolute right-3 p-1.5 text-slate-400 hover:text-accentYellow transition-colors focus:outline-none" title="鎖定/解鎖單價（清除時保留單價）">
+                                <svg id="lockIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 計算與清除按鈕 (主次分明比例) -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <button onclick="performCalculate()" class="col-span-2 bg-accentYellow text-darkBg py-3.5 rounded-xl font-bold flex justify-center items-center hover:bg-yellow-400 transition shadow-md">
+                            <span>ƒ(x) 開始計算</span>
+                        </button>
+                        <button onclick="clearForm()" class="col-span-1 border border-rose-500/60 text-rose-400 py-3.5 rounded-xl font-medium flex justify-center items-center hover:bg-rose-500/10 transition">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span>清除</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="pl-5 space-y-0.5">
-                    <div>輸入完成可按 Enter 鍵，將游標切換至下一個輸入框</div>
-                    <div>點擊鎖頭按鍵，可鎖住已輸入單價</div>
+
+                <!-- 右側：計算結果顯示區 (佔 5 欄，視覺焦點強化) -->
+                <div class="lg:col-span-5">
+                    <div id="resultSection" class="bg-cardBg border border-borderGray rounded-2xl p-5 sm:p-7 shadow-lg space-y-5 lg:sticky lg:top-24">
+                        <div class="flex justify-between items-center border-b border-borderGray pb-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-100">計算結果</h2>
+                            <button onclick="switchView('densityGuideView')" class="text-xs text-accentYellow hover:underline">查詢密度表 ›</button>
+                        </div>
+                        <div id="resultCard">
+                            <div class="text-slate-500 text-sm text-center py-12 bg-inputBg/60 rounded-xl border border-dashed border-borderGray">
+                                輸入尺寸後點擊「開始計算」<br>
+                                <span class="text-xs text-slate-600 mt-1 block">系統將自動估算體積、重量與總成本</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div id="dimensionInputsContainer" class="grid grid-cols-3 gap-2"></div>
-            <div class="relative flex items-center">
-                <input type="number" id="unitPrice" placeholder="單價 (元/kg)" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 pl-4 pr-12 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition-all duration-200" onkeydown="handleEnter(event, 'unitPrice')">
-                <button onclick="toggleLockPrice()" id="lockBtn" class="absolute right-3 p-1.5 text-slate-400 hover:text-accentYellow transition-colors focus:outline-none" title="鎖定/解鎖單價">
-                    <svg id="lockIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
-                    </svg>
-                </button>
             </div>
         </div>
 
-        <!-- 計算與清除按鈕 -->
-        <div class="grid grid-cols-2 gap-3 pt-2">
-            <button onclick="performCalculate()" class="border-2 border-accentYellow text-accentYellow py-3.5 rounded-2xl font-bold flex justify-center items-center hover:bg-accentYellow/10 transition">
-                <span>ƒ(x) 計算</span>
-            </button>
-            <button onclick="clearForm()" class="border-2 border-rose-500 text-rose-500 py-3.5 rounded-2xl font-bold flex justify-center items-center hover:bg-rose-500/10 transition">
-                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                <span>清除</span>
-            </button>
-        </div>
-
-        <!-- 計算結果顯示區 -->
-        <div id="resultSection" class="space-y-2">
-            <label class="text-sm font-medium text-slate-400">計算結果</label>
-            <div id="resultCard" class="bg-cardBg border border-borderGray rounded-2xl p-5 text-sm text-slate-300 space-y-1.5 font-mono">
-                <div class="text-slate-500">尚未進行計算...</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 選擇材質頁面 -->
-    <div id="materialSelectorView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('mainView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-10">選擇材質</h2>
-        </div>
-        <div class="space-y-3">
-            <h3 class="text-sm font-medium text-slate-400">分類</h3>
-            <div class="bg-cardBg border border-borderGray rounded-2xl divide-y divide-borderGray">
-                <div onclick="setCategory('metal')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
-                    <span class="text-slate-200">金屬材質</span>
-                    <span id="check-metal" class="text-sky-400 font-bold">✓</span>
-                </div>
-                <div onclick="setCategory('plastic')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
-                    <span class="text-slate-200">塑膠材質</span>
-                    <span id="check-plastic" class="text-transparent font-bold">✓</span>
-                </div>
-                <div onclick="setCategory('custom')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
-                    <span class="text-slate-200">自訂材質</span>
-                    <span id="check-custom" class="text-transparent font-bold">✓</span>
-                </div>
-            </div>
-        </div>
-        <div class="space-y-3">
-            <h3 class="text-sm font-medium text-slate-400">材質清單</h3>
-            <div id="materialListContainer" class="bg-cardBg border border-borderGray rounded-2xl divide-y divide-borderGray"></div>
-        </div>
-    </div>
-
-    <!-- 設定頁面 -->
-    <div id="settingsView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('mainView')" class="bg-cardBg border border-borderGray px-4 py-2 rounded-2xl text-accentYellow text-sm font-medium">完成</button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-12">設定</h2>
-        </div>
-        <div class="space-y-3">
-            <h3 class="text-sm font-medium text-slate-400">單位與選項</h3>
-            <div class="bg-cardBg border border-borderGray rounded-2xl divide-y divide-borderGray">
-                <div class="p-4 flex justify-between items-center">
-                    <span class="text-slate-200">單位系統</span>
-                    <select id="unitSystemSelect" onchange="changeUnitSystem()" class="bg-inputBg text-accentYellow border border-borderGray rounded-lg px-3 py-1.5 focus:outline-none">
-                        <option value="metric">公制 (mm)</option>
-                        <option value="imperial">英制 (inch)</option>
-                    </select>
-                </div>
-                <div class="p-4 flex justify-between items-center">
-                    <span class="text-slate-200">自動填入單價</span>
-                    <input type="checkbox" checked class="accent-yellow-400 w-5 h-5">
-                </div>
-            </div>
-        </div>
-        
-        <div onclick="switchView('privacyView')" class="bg-cardBg border border-borderGray rounded-2xl p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
-            <div class="flex items-center space-x-3">
-                <span class="text-accentYellow font-bold">🔒</span>
-                <span class="text-slate-200">隱私權政策 (Privacy Policy)</span>
-            </div>
-            <span class="text-slate-400">›</span>
-        </div>
-
-        <div onclick="switchView('customMaterialView')" class="bg-cardBg border border-borderGray rounded-2xl p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
-            <div class="flex items-center space-x-3">
-                <span class="text-accentYellow font-bold">📑</span>
-                <span class="text-slate-200">自訂材質</span>
-            </div>
-            <span class="text-slate-400">›</span>
-        </div>
-    </div>
-
-    <!-- 隱私權政策頁面 -->
-    <div id="privacyView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('settingsView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-10">隱私權政策</h2>
-        </div>
-        <div class="bg-cardBg border border-borderGray rounded-2xl p-5 text-sm text-slate-300 space-y-4">
-            <h3 class="text-base font-bold text-slate-100">材料成本計算器 隱私權政策</h3>
-            <p>最後更新日期：2026年11月2日</p>
-            <p>「材料成本計算器」（以下簡稱「本應用程式」）相當重視使用者的隱私權。本隱私權政策說明本應用程式如何處理您的相關資訊。</p>
-            
-            <h4 class="font-bold text-slate-200 mt-2">1. 資料收集與使用</h4>
-            <p>本應用程式的所有材質計算功能皆於您的裝置本地端執行。我們不會收集或上傳您的任何尺寸輸入資料或計算結果至外部伺服器。</p>
-
-            <h4 class="font-bold text-slate-200 mt-2">2. 第三方服務與廣告</h4>
-            <p>本應用程式可能使用 Google AdSense 或 Google AdMob 顯示廣告，這些第三方服務可能會使用 cookies 或識別碼來提供符合您興趣的廣告內容。</p>
-
-            <h4 class="font-bold text-slate-200 mt-2">3. 本地儲存資料</h4>
-            <p>應用程式可能會將您的歷史計算紀錄與自訂材質儲存於您行動裝置的本機儲存空間（LocalStorage）中。</p>
-
-            <h2 class="text-base font-bold text-slate-100 pt-2">4. 聯絡我們</h2>
-            <p>如果您對本隱私權政策有任何疑問，歡迎透過以下方式與我們聯繫：<br>
-            電子郵件：ruixinpcl@gmail.com</p>
-        </div>
-    </div>
-
-    <!-- 自訂材質頁面 -->
-    <div id="customMaterialView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('settingsView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-10">自訂材質</h2>
-            <button id="editCustomBtn" onclick="toggleEditCustomMaterial()" class="text-accentYellow text-sm font-medium">Edit</button>
-        </div>
-        <div class="space-y-3">
-            <h3 class="text-sm font-medium text-slate-400">自訂材質清單</h3>
-            <div id="customMaterialListContainer" class="bg-cardBg border border-borderGray rounded-2xl divide-y divide-borderGray">
-                <div class="p-6 text-center text-slate-500 text-sm">目前沒有自訂材質</div>
-            </div>
-        </div>
-        <div onclick="switchView('addCustomMaterialView')" class="bg-cardBg border border-borderGray rounded-2xl p-4 flex items-center justify-between text-accentYellow font-medium cursor-pointer hover:bg-inputBg transition">
-            <div class="flex items-center space-x-2">
-                <span class="bg-accentYellow text-darkBg rounded-full w-5 h-5 flex items-center justify-center font-bold text-xs">+</span>
-                <span>新增自訂材質</span>
-            </div>
-            <span>›</span>
-        </div>
-    </div>
-
-    <!-- 新增自訂材質頁面 -->
-    <div id="addCustomMaterialView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center justify-between pt-4">
-            <div class="flex items-center space-x-3">
-                <button onclick="switchView('customMaterialView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow">
+        <!-- 選擇材質頁面 -->
+        <div id="materialSelectorView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-4xl mx-auto">
+            <div class="flex items-center border-b border-borderGray pb-4">
+                <button onclick="switchView('mainView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
-                <button onclick="switchView('customMaterialView')" class="bg-cardBg border border-borderGray px-4 py-2 rounded-2xl text-accentYellow text-sm font-medium">取消</button>
+                <h2 class="text-lg font-bold">選擇材質</h2>
             </div>
-            <h2 class="text-lg font-bold">新增材質</h2>
-            <button onclick="saveCustomMaterial()" class="bg-cardBg border border-borderGray px-4 py-2 rounded-2xl text-accentYellow text-sm font-medium">儲存</button>
-        </div>
-        <div class="space-y-3">
-            <h3 class="text-sm font-medium text-slate-400">新材質資訊</h3>
-            <div class="bg-cardBg border border-borderGray rounded-2xl divide-y divide-borderGray overflow-hidden">
-                <div class="p-3"><input type="text" id="newMatName" placeholder="材質名稱" class="w-full bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none px-2 py-1"></div>
-                <div class="p-3"><input type="number" step="0.001" id="newMatDensity" placeholder="密度 (g/cm³)" class="w-full bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none px-2 py-1"></div>
-                <div class="p-3"><input type="number" step="0.01" id="newMatPrice" placeholder="預設單價 (元/kg)" class="w-full bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none px-2 py-1"></div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-4 space-y-2.5">
+                    <h3 class="text-xs font-medium text-slate-400 uppercase tracking-wider">材質分類</h3>
+                    <div class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray overflow-hidden">
+                        <div onclick="setCategory('metal')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-borderGray transition">
+                            <span class="text-slate-200 text-sm font-medium">金屬材質</span>
+                            <span id="check-metal" class="text-sky-400 font-bold">✓</span>
+                        </div>
+                        <div onclick="setCategory('plastic')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-borderGray transition">
+                            <span class="text-slate-200 text-sm font-medium">塑膠材質</span>
+                            <span id="check-plastic" class="text-transparent font-bold">✓</span>
+                        </div>
+                        <div onclick="setCategory('custom')" class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-borderGray transition">
+                            <span class="text-slate-200 text-sm font-medium">自訂材質</span>
+                            <span id="check-custom" class="text-transparent font-bold">✓</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:col-span-8 space-y-2.5">
+                    <h3 class="text-xs font-medium text-slate-400 uppercase tracking-wider">材質清單</h3>
+                    <div id="materialListContainer" class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray overflow-hidden"></div>
+                </div>
             </div>
         </div>
-    </div>
+
+        <!-- 設定頁面 (置中適中寬度 max-w-2xl) -->
+        <div id="settingsView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-2xl mx-auto">
+            <div class="flex items-center justify-between border-b border-borderGray pb-4">
+                <div class="flex items-center">
+                    <button onclick="switchView('mainView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 class="text-lg font-bold">系統設定</h2>
+                </div>
+                <button onclick="switchView('mainView')" class="text-xs text-accentYellow font-medium px-3 py-1.5 bg-inputBg border border-borderGray rounded-lg hover:bg-borderGray transition">完成</button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray overflow-hidden">
+                    <div class="p-4 flex justify-between items-center">
+                        <div>
+                            <div class="text-slate-200 font-medium text-sm">單位系統</div>
+                            <div class="text-xs text-slate-500 mt-0.5">切換尺寸輸入的長度基準</div>
+                        </div>
+                        <select id="unitSystemSelect" onchange="changeUnitSystem()" class="bg-cardBg text-accentYellow text-sm border border-borderGray rounded-lg px-3 py-1.5 focus:outline-none">
+                            <option value="metric">公制 (mm)</option>
+                            <option value="imperial">英制 (inch)</option>
+                        </select>
+                    </div>
+                    <div class="p-4 flex justify-between items-center">
+                        <div>
+                            <div class="text-slate-200 font-medium text-sm">自動填入單價</div>
+                            <div class="text-xs text-slate-500 mt-0.5">選擇自訂材質時自動帶入預設單價</div>
+                        </div>
+                        <input type="checkbox" checked class="accent-yellow-400 w-5 h-5 rounded">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div onclick="switchView('customMaterialView')" class="bg-inputBg border border-borderGray rounded-xl p-4 flex justify-between items-center cursor-pointer hover:border-accentYellow/50 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-accentYellow">📑</span>
+                            <span class="text-slate-200 font-medium text-sm">自訂材質管理</span>
+                        </div>
+                        <span class="text-slate-400">›</span>
+                    </div>
+
+                    <div onclick="switchView('privacyView')" class="bg-inputBg border border-borderGray rounded-xl p-4 flex justify-between items-center cursor-pointer hover:border-accentYellow/50 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-accentYellow">🔒</span>
+                            <span class="text-slate-200 font-medium text-sm">隱私權政策</span>
+                        </div>
+                        <span class="text-slate-400">›</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 隱私權政策頁面 -->
+        <div id="privacyView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-3xl mx-auto">
+            <div class="flex items-center border-b border-borderGray pb-4">
+                <button onclick="switchView('settingsView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h2 class="text-lg font-bold">隱私權政策</h2>
+            </div>
+            <div class="text-sm text-slate-300 space-y-4 leading-relaxed">
+                <h3 class="text-base font-bold text-slate-100">材料成本計算器 隱私權政策</h3>
+                <p class="text-xs text-slate-400">最後更新日期：2026年11月2日</p>
+                <p>「材料成本計算器」（以下簡稱「本應用程式」）相當重視使用者的隱私權。本隱私權政策說明本應用程式如何處理您的相關資訊。</p>
+                
+                <h4 class="font-bold text-slate-200 pt-2">1. 資料收集與使用</h4>
+                <p>本應用程式的所有材質計算功能皆於您的裝置本地端執行。我們不會收集或上傳您的任何尺寸輸入資料或計算結果至外部伺服器。</p>
+
+                <h4 class="font-bold text-slate-200 pt-2">2. 第三方服務與廣告</h4>
+                <p>本應用程式可能使用 Google AdSense 或 Google AdMob 顯示廣告，這些第三方服務可能會使用 cookies 或識別碼來提供符合您興趣的廣告內容。</p>
+
+                <h4 class="font-bold text-slate-200 pt-2">3. 本地儲存資料</h4>
+                <p>應用程式可能會將您的歷史計算紀錄與自訂材質儲存於您行動裝置的本機儲存空間（LocalStorage）中。</p>
+
+                <h4 class="font-bold text-slate-200 pt-2">4. 聯絡我們</h4>
+                <p>如果您對本隱私權政策有任何疑問，歡迎透過以下方式與我們聯繫：<br>
+                電子郵件：<span class="text-accentYellow">ruixinpcl@gmail.com</span></p>
+            </div>
+        </div>
+
+        <!-- 自訂材質頁面 -->
+        <div id="customMaterialView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-2xl mx-auto">
+            <div class="flex items-center justify-between border-b border-borderGray pb-4">
+                <div class="flex items-center">
+                    <button onclick="switchView('settingsView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 class="text-lg font-bold">自訂材質</h2>
+                </div>
+                <button id="editCustomBtn" onclick="toggleEditCustomMaterial()" class="text-accentYellow text-xs font-medium px-3.5 py-1.5 bg-inputBg rounded-lg border border-borderGray hover:bg-borderGray transition">編輯清單</button>
+            </div>
+            <div class="space-y-4">
+                <div id="customMaterialListContainer" class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray overflow-hidden">
+                    <div class="p-8 text-center text-slate-500 text-sm">目前沒有自訂材質</div>
+                </div>
+                <div onclick="switchView('addCustomMaterialView')" class="bg-inputBg border border-borderGray rounded-xl p-4 flex items-center justify-between text-accentYellow font-medium text-sm cursor-pointer hover:border-accentYellow/50 transition">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="bg-accentYellow text-darkBg rounded-full w-5 h-5 flex items-center justify-center font-bold text-xs">+</span>
+                        <span>新增自訂材質</span>
+                    </div>
+                    <span>›</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增自訂材質頁面 -->
+        <div id="addCustomMaterialView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-xl mx-auto">
+            <div class="flex items-center justify-between border-b border-borderGray pb-4">
+                <div class="flex items-center">
+                    <button onclick="switchView('customMaterialView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 class="text-lg font-bold">新增材質</h2>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="switchView('customMaterialView')" class="bg-inputBg border border-borderGray px-3.5 py-1.5 rounded-lg text-slate-300 text-xs font-medium hover:bg-borderGray transition">取消</button>
+                    <button onclick="saveCustomMaterial()" class="bg-accentYellow text-darkBg px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-yellow-400 transition">儲存</button>
+                </div>
+            </div>
+            <div class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray overflow-hidden">
+                <div class="p-3.5"><input type="text" id="newMatName" placeholder="材質名稱（例如：SUS304 白鐵）" class="w-full bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none px-1"></div>
+                <div class="p-3.5"><input type="number" step="0.001" id="newMatDensity" placeholder="密度 g/cm³（例如：7.93）" class="w-full bg-transparent text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none px-1"></div>
+                <div class="p-3.5"><input type="number" step="0.01" id="newMatPrice" placeholder="預設單價 元/kg（選填）" class="w-full bg-transparent text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none px-1"></div>
+            </div>
+        </div>
+
+        <!-- 歷史紀錄頁面 (桌面版雙欄卡片網格) -->
+        <div id="historyView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-4xl mx-auto">
+            <div class="flex items-center justify-between border-b border-borderGray pb-4">
+                <div class="flex items-center">
+                    <button onclick="switchView('mainView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <div>
+                        <h2 class="text-lg font-bold">歷史紀錄</h2>
+                        <span id="historyCount" class="text-xs text-slate-400">共 0 筆</span>
+                    </div>
+                </div>
+                <button onclick="clearHistory()" class="text-rose-400 hover:text-rose-300 text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 transition">全部清除</button>
+            </div>
+            <div id="historyList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="col-span-full text-center text-slate-500 py-12 text-sm">尚無歷史紀錄</div>
+            </div>
+        </div>
+
+        <!-- 歷史紀錄詳情頁面 -->
+        <div id="historyDetailView" class="space-y-6 hidden bg-cardBg border border-borderGray p-5 sm:p-7 rounded-2xl shadow-lg max-w-xl mx-auto">
+            <div class="flex items-center border-b border-borderGray pb-4">
+                <button onclick="switchView('historyView')" class="bg-inputBg border border-borderGray px-3.5 py-1.5 rounded-lg text-accentYellow text-xs font-medium hover:bg-borderGray transition mr-3">‹ 返回列表</button>
+                <h2 class="text-lg font-bold">紀錄詳情</h2>
+            </div>
+            <div id="detailContentCard"></div>
+        </div>
+
+        <!-- 獨立頁面：工業材料密度大全與重量計算公式 -->
+        <article id="densityGuideView" class="hidden bg-cardBg border border-borderGray rounded-2xl p-5 sm:p-8 shadow-lg space-y-8">
+            
+            <!-- 標題與返回按鈕 -->
+            <div class="border-b border-borderGray pb-6 space-y-4">
+                <div class="flex items-center">
+                    <button onclick="switchView('mainView')" class="bg-inputBg border border-borderGray p-2 rounded-full text-accentYellow hover:bg-borderGray transition mr-3 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-100">工業材料密度大全：鋁材、鋼材、白鐵、塑膠</h2>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    以下整理成適合台灣工廠、機械加工、板材採購、材料重量估算使用的詳細參考表，包含常見牌號、密度及換算值。
+                </p>
+                <div class="bg-inputBg border border-borderGray rounded-xl p-4 text-sm text-slate-300 space-y-2">
+                    <p class="font-semibold text-accentYellow">統一使用兩種單位：</p>
+                    <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                        <li><strong>g/cm³</strong>：公克／立方公分，方便查詢與代入材料密度。</li>
+                        <li><strong>kg/m³</strong>：公斤／立方公尺，工程計算常用；數值等於 g/cm³ × 1,000。</li>
+                    </ul>
+                    <p class="text-xs text-slate-400 pt-1">
+                        * 材料密度會因合金成分、牌號、填充物及實際製造規格略有差異。下列是常溫下的典型參考值，不應取代材料廠的正式規格書。
+                    </p>
+                </div>
+
+                <!-- 快速目錄導覽 -->
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <a href="#sec-aluminum" class="px-3 py-1.5 bg-inputBg hover:bg-borderGray border border-borderGray rounded-lg text-xs text-slate-200 transition">一、鋁材密度表</a>
+                    <a href="#sec-steel" class="px-3 py-1.5 bg-inputBg hover:bg-borderGray border border-borderGray rounded-lg text-xs text-slate-200 transition">二、鋼材密度表</a>
+                    <a href="#sec-stainless" class="px-3 py-1.5 bg-inputBg hover:bg-borderGray border border-borderGray rounded-lg text-xs text-slate-200 transition">三、白鐵／不鏽鋼密度表</a>
+                    <a href="#sec-plastic" class="px-3 py-1.5 bg-inputBg hover:bg-borderGray border border-borderGray rounded-lg text-xs text-slate-200 transition">四、塑膠材料密度表</a>
+                    <a href="#sec-other" class="px-3 py-1.5 bg-inputBg hover:bg-borderGray border border-borderGray rounded-lg text-xs text-slate-200 transition">五、其他常見金屬及合金</a>
+                    <a href="#sec-formula" class="px-3 py-1.5 bg-accentYellow/10 hover:bg-accentYellow/20 border border-accentYellow/30 rounded-lg text-xs text-accentYellow font-medium transition">六、工廠常用重量計算公式</a>
+                </div>
+            </div>
+
+            <!-- 一、鋁材密度表 -->
+            <section id="sec-aluminum" class="space-y-3 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">一、鋁材密度表</h3>
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/5">材質牌號</th>
+                                <th class="py-3 px-4 font-semibold w-2/5">常見名稱／用途</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 g/cm³</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 kg/m³</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">1050</td><td class="py-2.5 px-4">高純鋁、導電及一般板材</td><td class="py-2.5 px-4 font-mono">2.71</td><td class="py-2.5 px-4 font-mono">2,710</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">1060</td><td class="py-2.5 px-4">純鋁板、導電用途</td><td class="py-2.5 px-4 font-mono">2.70</td><td class="py-2.5 px-4 font-mono">2,700</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">1100</td><td class="py-2.5 px-4">工業純鋁、加工板材</td><td class="py-2.5 px-4 font-mono">2.71</td><td class="py-2.5 px-4 font-mono">2,710</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">2011</td><td class="py-2.5 px-4">易切削鋁合金</td><td class="py-2.5 px-4 font-mono">2.82</td><td class="py-2.5 px-4 font-mono">2,820</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">2017</td><td class="py-2.5 px-4">鋁銅合金、機械零件</td><td class="py-2.5 px-4 font-mono">2.80</td><td class="py-2.5 px-4 font-mono">2,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">2024</td><td class="py-2.5 px-4">高強度鋁合金</td><td class="py-2.5 px-4 font-mono">2.78</td><td class="py-2.5 px-4 font-mono">2,780</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">3003</td><td class="py-2.5 px-4">防鏽鋁、一般鈑金</td><td class="py-2.5 px-4 font-mono">2.73</td><td class="py-2.5 px-4 font-mono">2,730</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">5052</td><td class="py-2.5 px-4">防鏽鋁板、機箱及鈑金</td><td class="py-2.5 px-4 font-mono">2.68</td><td class="py-2.5 px-4 font-mono">2,680</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">5083</td><td class="py-2.5 px-4">船舶、耐蝕結構件</td><td class="py-2.5 px-4 font-mono">2.66</td><td class="py-2.5 px-4 font-mono">2,660</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">6061</td><td class="py-2.5 px-4">機械加工、治具、結構件</td><td class="py-2.5 px-4 font-mono">2.70</td><td class="py-2.5 px-4 font-mono">2,700</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">6063</td><td class="py-2.5 px-4">鋁擠型、門窗、框架</td><td class="py-2.5 px-4 font-mono">2.70</td><td class="py-2.5 px-4 font-mono">2,700</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">6082</td><td class="py-2.5 px-4">結構用鋁合金</td><td class="py-2.5 px-4 font-mono">2.71</td><td class="py-2.5 px-4 font-mono">2,710</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">7075</td><td class="py-2.5 px-4">高強度機械零件</td><td class="py-2.5 px-4 font-mono">2.81</td><td class="py-2.5 px-4 font-mono">2,810</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 二、鋼材密度表 -->
+            <section id="sec-steel" class="space-y-3 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">二、鋼材密度表</h3>
+                <p class="text-slate-400 text-sm">一般碳鋼與低合金鋼的密度通常接近 7.85 g/cm³，不同牌號的主要差異往往在強度、硬度、熱處理及加工特性。</p>
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/5">材質牌號</th>
+                                <th class="py-3 px-4 font-semibold w-2/5">常見名稱／用途</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 g/cm³</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 kg/m³</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SS400</td><td class="py-2.5 px-4">一般結構鋼、鋼板</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">S235</td><td class="py-2.5 px-4">一般結構鋼</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">S355</td><td class="py-2.5 px-4">高強度結構鋼</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">A36</td><td class="py-2.5 px-4">結構鋼</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SPCC</td><td class="py-2.5 px-4">冷軋鋼板</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SECC</td><td class="py-2.5 px-4">電鍍鋅鋼板</td><td class="py-2.5 px-4 font-mono">7.85（基材）</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SPHC</td><td class="py-2.5 px-4">熱軋鋼板</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">S20C</td><td class="py-2.5 px-4">低碳鋼、機械零件</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">S45C</td><td class="py-2.5 px-4">中碳鋼、軸類、機械零件</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">S50C</td><td class="py-2.5 px-4">中碳鋼、模具及機械零件</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SCM415</td><td class="py-2.5 px-4">鉻鉬合金鋼、滲碳零件</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SCM440</td><td class="py-2.5 px-4">鉻鉬合金鋼、高強度零件</td><td class="py-2.5 px-4 font-mono">7.85</td><td class="py-2.5 px-4 font-mono">7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SNCM439</td><td class="py-2.5 px-4">鎳鉻鉬合金鋼</td><td class="py-2.5 px-4 font-mono">約 7.85</td><td class="py-2.5 px-4 font-mono">約 7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SKD11</td><td class="py-2.5 px-4">冷作工具鋼、模具</td><td class="py-2.5 px-4 font-mono">約 7.70～7.85</td><td class="py-2.5 px-4 font-mono">約 7,700～7,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SKD61</td><td class="py-2.5 px-4">熱作工具鋼、模具</td><td class="py-2.5 px-4 font-mono">約 7.75～7.80</td><td class="py-2.5 px-4 font-mono">約 7,750～7,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SKH51</td><td class="py-2.5 px-4">高速工具鋼</td><td class="py-2.5 px-4 font-mono">約 8.1～8.2</td><td class="py-2.5 px-4 font-mono">約 8,100～8,200</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUJ2</td><td class="py-2.5 px-4">軸承鋼</td><td class="py-2.5 px-4 font-mono">約 7.81</td><td class="py-2.5 px-4 font-mono">約 7,810</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">GC200</td><td class="py-2.5 px-4">灰口鑄鐵</td><td class="py-2.5 px-4 font-mono">約 7.1～7.3</td><td class="py-2.5 px-4 font-mono">約 7,100～7,300</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">FCD450</td><td class="py-2.5 px-4">球狀石墨鑄鐵</td><td class="py-2.5 px-4 font-mono">約 7.1～7.3</td><td class="py-2.5 px-4 font-mono">約 7,100～7,300</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400">注意：SECC 有鋅鍍層，以上是鋼材基板的近似密度；若要精算薄板重量，應考慮鍍層重量。</p>
+            </section>
+
+            <!-- 三、白鐵／不鏽鋼密度表 -->
+            <section id="sec-stainless" class="space-y-3 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">三、白鐵／不鏽鋼密度表</h3>
+                <p class="text-slate-400 text-sm">台灣俗稱「白鐵」的材料通常指不鏽鋼，但實際密度會因不鏽鋼系列及牌號而不同。</p>
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/5">材質牌號</th>
+                                <th class="py-3 px-4 font-semibold w-2/5">系列／常見用途</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 g/cm³</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 kg/m³</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS201</td><td class="py-2.5 px-4">201 系列，經濟型不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.80</td><td class="py-2.5 px-4 font-mono">約 7,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS202</td><td class="py-2.5 px-4">202 系列不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.80</td><td class="py-2.5 px-4 font-mono">約 7,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS301</td><td class="py-2.5 px-4">彈片、彈簧片</td><td class="py-2.5 px-4 font-mono">約 7.93</td><td class="py-2.5 px-4 font-mono">約 7,930</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS304</td><td class="py-2.5 px-4">最常用不鏽鋼板、管、零件</td><td class="py-2.5 px-4 font-mono">約 7.93～8.00</td><td class="py-2.5 px-4 font-mono">約 7,930～8,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS304L</td><td class="py-2.5 px-4">低碳 304 不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.90～8.00</td><td class="py-2.5 px-4 font-mono">約 7,900～8,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS309S</td><td class="py-2.5 px-4">耐熱不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.98</td><td class="py-2.5 px-4 font-mono">約 7,980</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS310S</td><td class="py-2.5 px-4">高耐熱不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.98</td><td class="py-2.5 px-4 font-mono">約 7,980</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS316</td><td class="py-2.5 px-4">耐蝕不鏽鋼、化工設備</td><td class="py-2.5 px-4 font-mono">約 7.98～8.00</td><td class="py-2.5 px-4 font-mono">約 7,980～8,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS316L</td><td class="py-2.5 px-4">低碳 316 不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.98～8.00</td><td class="py-2.5 px-4 font-mono">約 7,980～8,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS321</td><td class="py-2.5 px-4">耐熱、焊接結構</td><td class="py-2.5 px-4 font-mono">約 7.90～8.00</td><td class="py-2.5 px-4 font-mono">約 7,900～8,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS409</td><td class="py-2.5 px-4">汽車排氣系統</td><td class="py-2.5 px-4 font-mono">約 7.75</td><td class="py-2.5 px-4 font-mono">約 7,750</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS430</td><td class="py-2.5 px-4">磁性不鏽鋼、裝飾板</td><td class="py-2.5 px-4 font-mono">約 7.70</td><td class="py-2.5 px-4 font-mono">約 7,700</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS440C</td><td class="py-2.5 px-4">高硬度不鏽鋼、刀具及軸承</td><td class="py-2.5 px-4 font-mono">約 7.70～7.80</td><td class="py-2.5 px-4 font-mono">約 7,700～7,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS630／17-4PH</td><td class="py-2.5 px-4">析出硬化型不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.75～7.80</td><td class="py-2.5 px-4 font-mono">約 7,750～7,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">SUS2205</td><td class="py-2.5 px-4">雙相不鏽鋼</td><td class="py-2.5 px-4 font-mono">約 7.80</td><td class="py-2.5 px-4 font-mono">約 7,800</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400">註：304、316 等奧氏體不鏽鋼常用約 7.9～8.0 g/cm³ 計算，而 430 等鐵素體不鏽鋼通常略低。</p>
+            </section>
+
+            <!-- 四、塑膠材料密度表 -->
+            <section id="sec-plastic" class="space-y-3 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">四、塑膠材料密度表</h3>
+                <p class="text-slate-400 text-sm">塑膠的密度差異比一般金屬大。尤其是玻璃纖維、碳纖維、礦物填充或發泡塑膠，密度可能與未填充的原料有明顯差別。</p>
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/5">材質縮寫</th>
+                                <th class="py-3 px-4 font-semibold w-2/5">中文名稱／常見用途</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 g/cm³</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 kg/m³</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">LDPE</td><td class="py-2.5 px-4">低密度聚乙烯、軟管及薄膜</td><td class="py-2.5 px-4 font-mono">0.91～0.93</td><td class="py-2.5 px-4 font-mono">910～930</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">HDPE／PE-HD</td><td class="py-2.5 px-4">高密度聚乙烯、墊板及容器</td><td class="py-2.5 px-4 font-mono">0.94～0.97</td><td class="py-2.5 px-4 font-mono">940～970</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">UHMWPE</td><td class="py-2.5 px-4">超高分子量聚乙烯、耐磨滑塊</td><td class="py-2.5 px-4 font-mono">0.93～0.95</td><td class="py-2.5 px-4 font-mono">930～950</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PP</td><td class="py-2.5 px-4">聚丙烯、一般塑膠零件</td><td class="py-2.5 px-4 font-mono">0.90～0.91</td><td class="py-2.5 px-4 font-mono">900～910</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PVC-U</td><td class="py-2.5 px-4">硬質聚氯乙烯、管材及板材</td><td class="py-2.5 px-4 font-mono">1.35～1.45</td><td class="py-2.5 px-4 font-mono">1,350～1,450</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PVC-P</td><td class="py-2.5 px-4">軟質聚氯乙烯、軟管及電線外皮</td><td class="py-2.5 px-4 font-mono">約 1.15～1.40</td><td class="py-2.5 px-4 font-mono">約 1,150～1,400</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">ABS</td><td class="py-2.5 px-4">丙烯腈－丁二烯－苯乙烯</td><td class="py-2.5 px-4 font-mono">1.04～1.08</td><td class="py-2.5 px-4 font-mono">1,040～1,080</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PC</td><td class="py-2.5 px-4">聚碳酸酯、透明耐衝擊板</td><td class="py-2.5 px-4 font-mono">1.19～1.22</td><td class="py-2.5 px-4 font-mono">1,190～1,220</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PMMA</td><td class="py-2.5 px-4">壓克力、透明板材</td><td class="py-2.5 px-4 font-mono">1.17～1.20</td><td class="py-2.5 px-4 font-mono">1,170～1,200</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">POM</td><td class="py-2.5 px-4">聚甲醛、俗稱賽鋼</td><td class="py-2.5 px-4 font-mono">1.41～1.43</td><td class="py-2.5 px-4 font-mono">1,410～1,430</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PA6</td><td class="py-2.5 px-4">尼龍 6、機械加工零件</td><td class="py-2.5 px-4 font-mono">1.12～1.15</td><td class="py-2.5 px-4 font-mono">1,120～1,150</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PA66</td><td class="py-2.5 px-4">尼龍 66、齒輪及耐磨零件</td><td class="py-2.5 px-4 font-mono">1.13～1.15</td><td class="py-2.5 px-4 font-mono">1,130～1,150</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PET</td><td class="py-2.5 px-4">聚對苯二甲酸乙二酯</td><td class="py-2.5 px-4 font-mono">1.34～1.40</td><td class="py-2.5 px-4 font-mono">1,340～1,400</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PBT</td><td class="py-2.5 px-4">聚對苯二甲酸丁二酯</td><td class="py-2.5 px-4 font-mono">1.30～1.38</td><td class="py-2.5 px-4 font-mono">1,300～1,380</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PTFE</td><td class="py-2.5 px-4">聚四氟乙烯、俗稱鐵氟龍</td><td class="py-2.5 px-4 font-mono">2.10～2.20</td><td class="py-2.5 px-4 font-mono">2,100～2,200</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PVDF</td><td class="py-2.5 px-4">聚偏二氟乙烯、耐化學材料</td><td class="py-2.5 px-4 font-mono">1.75～1.80</td><td class="py-2.5 px-4 font-mono">1,750～1,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PPS</td><td class="py-2.5 px-4">聚苯硫醚、耐熱工程塑膠</td><td class="py-2.5 px-4 font-mono">1.30～1.36</td><td class="py-2.5 px-4 font-mono">1,300～1,360</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PEEK</td><td class="py-2.5 px-4">聚醚醚酮、高性能工程塑膠</td><td class="py-2.5 px-4 font-mono">約 1.30～1.32</td><td class="py-2.5 px-4 font-mono">約 1,300～1,320</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">PSU</td><td class="py-2.5 px-4">聚碸、耐熱工程塑膠</td><td class="py-2.5 px-4 font-mono">約 1.24</td><td class="py-2.5 px-4 font-mono">約 1,240</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">電木</td><td class="py-2.5 px-4">酚醛樹脂、絕緣板</td><td class="py-2.5 px-4 font-mono">約 1.30～1.40</td><td class="py-2.5 px-4 font-mono">約 1,300～1,400</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">FR-4</td><td class="py-2.5 px-4">玻璃纖維環氧樹脂板</td><td class="py-2.5 px-4 font-mono">約 1.80～1.90</td><td class="py-2.5 px-4 font-mono">約 1,800～1,900</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-mono font-medium text-slate-100">G10</td><td class="py-2.5 px-4">玻璃纖維環氧樹脂層壓板</td><td class="py-2.5 px-4 font-mono">約 1.70～1.90</td><td class="py-2.5 px-4 font-mono">約 1,700～1,900</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400">塑膠資料為常見未填充或一般板材的典型估算範圍；FR-4、G10 等複合材料則須依供應商的實際板材規格確認。</p>
+            </section>
+
+            <!-- 五、其他常見金屬及合金密度表 -->
+            <section id="sec-other" class="space-y-3 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">五、其他常見金屬及合金密度表</h3>
+                <p class="text-slate-400 text-sm">這些材料也常出現在機械加工、模具、五金及特殊零件採購中。</p>
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/4">材質</th>
+                                <th class="py-3 px-4 font-semibold w-1/3">常見用途</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 g/cm³</th>
+                                <th class="py-3 px-4 font-semibold w-1/5">密度 kg/m³</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">純銅</td><td class="py-2.5 px-4">導電零件、銅排</td><td class="py-2.5 px-4 font-mono">8.96</td><td class="py-2.5 px-4 font-mono">8,960</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">黃銅</td><td class="py-2.5 px-4">閥件、接頭、加工零件</td><td class="py-2.5 px-4 font-mono">8.4～8.6</td><td class="py-2.5 px-4 font-mono">8,400～8,600</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">青銅</td><td class="py-2.5 px-4">軸套、耐磨零件</td><td class="py-2.5 px-4 font-mono">約 8.8</td><td class="py-2.5 px-4 font-mono">約 8,800</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">磷青銅</td><td class="py-2.5 px-4">彈片、電氣接點</td><td class="py-2.5 px-4 font-mono">約 8.8～8.9</td><td class="py-2.5 px-4 font-mono">約 8,800～8,900</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">鑄鐵</td><td class="py-2.5 px-4">機床底座、鑄件</td><td class="py-2.5 px-4 font-mono">7.1～7.3</td><td class="py-2.5 px-4 font-mono">7,100～7,300</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">鈦合金 Ti-6Al-4V</td><td class="py-2.5 px-4">航太、高強度輕量零件</td><td class="py-2.5 px-4 font-mono">約 4.43</td><td class="py-2.5 px-4 font-mono">約 4,430</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">純鈦</td><td class="py-2.5 px-4">化工、耐蝕零件</td><td class="py-2.5 px-4 font-mono">約 4.51</td><td class="py-2.5 px-4 font-mono">約 4,510</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">鎂合金</td><td class="py-2.5 px-4">輕量化結構件</td><td class="py-2.5 px-4 font-mono">約 1.74～1.85</td><td class="py-2.5 px-4 font-mono">約 1,740～1,850</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">鋅</td><td class="py-2.5 px-4">壓鑄件、鍍鋅材料</td><td class="py-2.5 px-4 font-mono">約 7.14</td><td class="py-2.5 px-4 font-mono">約 7,140</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-2.5 px-4 font-medium text-slate-100">鉛</td><td class="py-2.5 px-4">配重、屏蔽用途</td><td class="py-2.5 px-4 font-mono">約 11.34</td><td class="py-2.5 px-4 font-mono">約 11,340</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 六、工廠常用重量計算公式 -->
+            <section id="sec-formula" class="space-y-4 scroll-mt-24">
+                <h3 class="text-lg font-bold text-accentYellow flex items-center">六、工廠常用重量計算公式</h3>
+                <p class="text-slate-400 text-sm">如果你要用這些資料計算板材、圓棒、方棒或塑膠加工料重量，可以使用以下公式（以上公式中的密度，直接使用表格內的 g/cm³ 數值即可）：</p>
+                
+                <div class="overflow-x-auto rounded-xl border border-borderGray">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-inputBg text-slate-200 border-b border-borderGray">
+                                <th class="py-3 px-4 font-semibold w-1/5">材料形狀</th>
+                                <th class="py-3 px-4 font-semibold w-1/4">尺寸單位</th>
+                                <th class="py-3 px-4 font-semibold">重量公式（kg）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-borderGray text-slate-300">
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-3 px-4 font-medium text-slate-100">長方形板材</td><td class="py-3 px-4">長、寬、厚均為 mm</td><td class="py-3 px-4 font-mono text-accentYellow">長 × 寬 × 厚 × 密度 ÷ 1,000,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-3 px-4 font-medium text-slate-100">圓棒</td><td class="py-3 px-4">直徑、長度為 mm</td><td class="py-3 px-4 font-mono text-accentYellow">直徑² × 長度 × 0.7854 × 密度 ÷ 1,000,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-3 px-4 font-medium text-slate-100">方棒</td><td class="py-3 px-4">邊長、長度為 mm</td><td class="py-3 px-4 font-mono text-accentYellow">邊長² × 長度 × 密度 ÷ 1,000,000</td></tr>
+                            <tr class="hover:bg-inputBg/60 transition"><td class="py-3 px-4 font-medium text-slate-100">圓管</td><td class="py-3 px-4">外徑、內徑、長度為 mm</td><td class="py-3 px-4 font-mono text-accentYellow">(外徑² − 內徑²) × 長度 × 0.7854 × 密度 ÷ 1,000,000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 計算範例卡片 -->
+                <div class="bg-inputBg border border-borderGray rounded-xl p-5 space-y-2 text-sm">
+                    <div class="font-bold text-slate-200">計算範例：</div>
+                    <p class="text-slate-300">例如，<strong>SUS304 圓棒</strong>直徑 50 mm、長度 1,000 mm（密度取 7.93 g/cm³）：</p>
+                    <div class="bg-darkBg border border-borderGray rounded-lg p-3 font-mono text-accentYellow text-center text-sm sm:text-base overflow-x-auto">
+                        50² × 1,000 × 0.7854 × 7.93 ÷ 1,000,000 ≈ <span class="font-bold text-white">15.57 kg</span>
+                    </div>
+                </div>
+            </section>
+
+        </article>
+
+    </main>
 
     <!-- 編輯自訂材質彈出視窗 (Modal) -->
     <div id="editCustomMaterialModal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
@@ -278,34 +605,8 @@
         </div>
     </div>
 
-    <!-- 歷史紀錄頁面 -->
-    <div id="historyView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('mainView')" class="bg-cardBg border border-borderGray p-2.5 rounded-full text-accentYellow">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-6">歷史紀錄</h2>
-        </div>
-        <div class="flex justify-between items-center text-sm">
-            <span id="historyCount" class="text-slate-400">共 0 筆</span>
-            <button onclick="clearHistory()" class="text-rose-500 hover:underline">全部清除</button>
-        </div>
-        <div id="historyList" class="space-y-3">
-            <div class="text-center text-slate-500 py-10 text-sm">尚無歷史紀錄</div>
-        </div>
-    </div>
-
-    <!-- 歷史紀錄詳情頁面 -->
-    <div id="historyDetailView" class="max-w-md mx-auto p-4 space-y-6 hidden">
-        <div class="flex items-center pt-4">
-            <button onclick="switchView('historyView')" class="bg-cardBg border border-borderGray px-4 py-2 rounded-2xl text-accentYellow text-sm font-medium">關閉</button>
-            <h2 class="text-lg font-bold flex-1 text-center mr-12">紀錄詳情</h2>
-        </div>
-        <div id="detailContentCard" class="bg-cardBg border border-borderGray rounded-2xl p-5 text-sm text-slate-300 space-y-1.5 font-mono"></div>
-    </div>
-
     <!-- 真實 Google AdSense 底部橫幅廣告放置區 -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white text-slate-900 py-1 px-2 flex justify-center shadow-lg z-50 max-w-md mx-auto border-t border-slate-300">
+    <footer class="fixed bottom-0 left-0 right-0 bg-cardBg/95 backdrop-blur text-slate-900 py-2 px-4 flex justify-center shadow-lg z-50 border-t border-borderGray">
         <ins class="adsbygoogle"
              style="display:inline-block;width:320px;height:50px"
              data-ad-client="ca-pub-2556893281750299"
@@ -313,36 +614,7 @@
         <script>
              (adsbygoogle = window.adsbygoogle || []).push({});
         </script>
-    </div>
-
-    <!-- 關於與技術說明區塊 (擴充以助於通過 AdSense 審查) -->
-    <section class="max-w-md mx-auto p-4 mt-6 text-slate-400 text-sm space-y-4 bg-cardBg border border-borderGray rounded-2xl">
-        <h2 class="text-slate-200 font-bold text-base">材料成本與重量計算指南</h2>
-        <p>
-            本工具提供免費的線上金屬與塑膠材質重量與成本試算服務。支援<strong>板材、圓棒、管材</strong>等常見工業形狀，並涵蓋鋁合金、不鏽鋼、中碳鋼、黃銅、紅銅及各種工程塑膠的密度與單價換算。
-        </p>
-        
-        <h3 class="text-slate-200 font-semibold pt-2">常見金屬與材質密度參考</h3>
-        <ul class="list-disc pl-5 space-y-1 text-xs">
-            <li><strong>鋁合金</strong>：2.700 g/cm³ (質輕、耐腐蝕，常用於航太與結構件)</li>
-            <li><strong>白鐵 (不鏽鋼)</strong>：7.930 g/cm³ (高強度、抗鏽蝕能力強)</li>
-            <li><strong>中碳鋼</strong>：7.820 g/cm³ (機械加工性佳，常用於一般機械零件)</li>
-            <li><strong>黃銅</strong>：8.500 g/cm³ (具良好導電與裝飾性)</li>
-            <li><strong>紅銅</strong>：8.960 g/cm³ (優異的導熱與導電性能)</li>
-        </ul>
-
-        <h3 class="text-slate-200 font-semibold pt-2">常見問題 (FAQ)</h3>
-        <div class="space-y-2 text-xs">
-            <div>
-                <strong class="text-slate-300">Q：計算結果的單位是什麼？</strong>
-                <p>體積以立方公分 (cm³) 計算，重量以公斤 (kg) 為單位，總價則依照輸入的單價乘上重量計算。</p>
-            </div>
-            <div>
-                <strong class="text-slate-300">Q：支援哪些尺寸單位？</strong>
-                <p>支援公制 (mm) 與英制 (inch) 切換，系統會自動換算為計算所需的公分基準。</p>
-            </div>
-        </div>
-    </section>
+    </footer>
     
     <!-- JavaScript 邏輯 -->
     <script>
@@ -392,18 +664,47 @@
 
         loadCustomMaterials();
 
+        function updateNavActive(viewId) {
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-inputBg', 'text-slate-100');
+                btn.classList.add('text-slate-400', 'hover:text-slate-100', 'hover:bg-inputBg');
+            });
+
+            const activeMap = {
+                mainView: 'nav-mainView',
+                materialSelectorView: 'nav-mainView',
+                densityGuideView: 'nav-densityGuideView',
+                historyView: 'nav-historyView',
+                historyDetailView: 'nav-historyView',
+                settingsView: 'nav-settingsView',
+                customMaterialView: 'nav-settingsView',
+                addCustomMaterialView: 'nav-settingsView',
+                privacyView: 'nav-settingsView'
+            };
+
+            const activeBtn = document.getElementById(activeMap[viewId]);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('bg-inputBg', 'text-slate-100');
+            }
+        }
+
         function switchView(viewId) {
-            ['mainView', 'materialSelectorView', 'historyView', 'historyDetailView', 'settingsView', 'customMaterialView', 'addCustomMaterialView', 'privacyView'].forEach(id => {
+            ['mainView', 'materialSelectorView', 'historyView', 'historyDetailView', 'settingsView', 'customMaterialView', 'addCustomMaterialView', 'privacyView', 'densityGuideView'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(viewId).classList.remove('hidden');
+            updateNavActive(viewId);
             if(viewId === 'materialSelectorView') renderMaterialList();
             if(viewId === 'customMaterialView') renderCustomMaterialList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function changeUnitSystem() {
             currentUnitSystem = document.getElementById('unitSystemSelect').value;
-            document.getElementById('unitLabelIndicator').innerText = currentUnitSystem === 'metric' ? 'mm' : 'inch';
+            const isMetric = currentUnitSystem === 'metric';
+            document.getElementById('unitLabelIndicator').innerText = isMetric ? 'mm' : 'inch';
+            document.getElementById('unitBadgeText').innerText = isMetric ? '公制 (mm)' : '英制 (inch)';
             renderDimensions();
         }
 
@@ -420,9 +721,9 @@
             ['plate', 'rod', 'tube'].forEach(s => {
                 const btn = document.getElementById(`btn-${s}`);
                 if(s === shape) {
-                    btn.className = "shape-btn py-2.5 rounded-xl text-sm font-medium transition bg-inputBg text-slate-100 shadow";
+                    btn.className = "shape-btn py-2 rounded-lg text-sm font-medium transition bg-cardBg text-slate-100 shadow";
                 } else {
-                    btn.className = "shape-btn py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-slate-100";
+                    btn.className = "shape-btn py-2 rounded-lg text-sm font-medium transition text-slate-400 hover:text-slate-100";
                 }
             });
             renderDimensions();
@@ -432,21 +733,24 @@
             const container = document.getElementById('dimensionInputsContainer');
             const unitText = currentUnitSystem === 'metric' ? 'mm' : 'inch';
             if(currentShape === 'plate') {
+                container.className = "grid grid-cols-3 gap-3";
                 container.innerHTML = `
-                    <div><input type="number" id="dim1" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim1')"></div>
-                    <div><input type="number" id="dim2" placeholder="寬度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim2')"></div>
-                    <div><input type="number" id="dim3" placeholder="厚度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim3')"></div>
+                    <div><input type="number" id="dim1" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim1')"></div>
+                    <div><input type="number" id="dim2" placeholder="寬度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim2')"></div>
+                    <div><input type="number" id="dim3" placeholder="厚度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim3')"></div>
                 `;
             } else if(currentShape === 'rod') {
+                container.className = "grid grid-cols-2 gap-3";
                 container.innerHTML = `
-                    <div class="col-span-2"><input type="number" id="dim1" placeholder="直徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim1')"></div>
-                    <div><input type="number" id="dim2" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim2')"></div>
+                    <div><input type="number" id="dim1" placeholder="直徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim1')"></div>
+                    <div><input type="number" id="dim2" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim2')"></div>
                 `;
             } else if(currentShape === 'tube') {
+                container.className = "grid grid-cols-3 gap-3";
                 container.innerHTML = `
-                    <div><input type="number" id="dim1" placeholder="外徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim1')"></div>
-                    <div><input type="number" id="dim2" placeholder="內徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim2')"></div>
-                    <div><input type="number" id="dim3" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500" onkeydown="handleEnter(event, 'dim3')"></div>
+                    <div><input type="number" id="dim1" placeholder="外徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim1')"></div>
+                    <div><input type="number" id="dim2" placeholder="內徑 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim2')"></div>
+                    <div><input type="number" id="dim3" placeholder="長度 (${unitText})" class="w-full bg-inputBg border border-borderGray rounded-xl py-3 px-2 text-center font-mono text-slate-100 focus:outline-none focus:border-accentYellow placeholder-slate-500 transition" onkeydown="handleEnter(event, 'dim3')"></div>
                 `;
             }
         }
@@ -483,14 +787,14 @@
             const container = document.getElementById('materialListContainer');
             const list = categoriesData[currentCategory];
             if(!list || list.length === 0) {
-                container.innerHTML = `<div class="p-6 text-center text-slate-500 text-sm">目前沒有材質項目</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">目前沒有材質項目</div>`;
                 return;
             }
             container.innerHTML = list.map(mat => `
-                <div onclick="selectMaterial('${mat.name}', ${mat.density}, ${mat.price || 0})" class="p-4 flex justify-between items-center cursor-pointer hover:bg-inputBg transition">
+                <div onclick="selectMaterial('${mat.name}', ${mat.density}, ${mat.price || 0})" class="p-4 flex justify-between items-center cursor-pointer hover:bg-borderGray transition">
                     <div>
-                        <div class="text-slate-200 font-medium">${mat.name}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">密度：${mat.density.toFixed(3)} g/cm³ ${mat.price ? `| 預設單價：${mat.price} 元` : ''}</div>
+                        <div class="text-slate-200 font-medium text-sm">${mat.name}</div>
+                        <div class="text-xs text-slate-500 mt-0.5 font-mono">密度：${mat.density.toFixed(3)} g/cm³ ${mat.price ? `| 預設單價：${mat.price} 元` : ''}</div>
                     </div>
                     <span class="${currentMaterial === mat.name ? 'text-accentYellow' : 'text-transparent'} font-bold">✓</span>
                 </div>
@@ -499,7 +803,7 @@
 
         function toggleEditCustomMaterial() {
             isEditingCustom = !isEditingCustom;
-            document.getElementById('editCustomBtn').innerText = isEditingCustom ? 'Done' : 'Edit';
+            document.getElementById('editCustomBtn').innerText = isEditingCustom ? '完成' : '編輯清單';
             renderCustomMaterialList();
         }
 
@@ -507,7 +811,7 @@
             const container = document.getElementById('customMaterialListContainer');
             const list = categoriesData.custom;
             if(list.length === 0) {
-                container.innerHTML = `<div class="p-6 text-center text-slate-500 text-sm">目前沒有自訂材質</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">目前沒有自訂材質</div>`;
                 return;
             }
             
@@ -520,12 +824,12 @@
                             </button>
                         ` : ''}
                         <div>
-                            <div class="text-slate-200 font-medium">${mat.name}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">密度：${mat.density.toFixed(3)} g/cm³ ${mat.price ? `| 單價：${mat.price}元` : ''}</div>
+                            <div class="text-slate-200 font-medium text-sm">${mat.name}</div>
+                            <div class="text-xs text-slate-500 mt-0.5 font-mono">密度：${mat.density.toFixed(3)} g/cm³ ${mat.price ? `| 單價：${mat.price}元` : ''}</div>
                         </div>
                     </div>
                     ${isEditingCustom ? `
-                        <button onclick="openEditModal(${index})" class="text-xs border border-accentYellow text-accentYellow px-3 py-1.5 rounded-lg hover:bg-accentYellow/10 transition">
+                        <button onclick="openEditModal(${index})" class="text-xs border border-accentYellow text-accentYellow px-3 py-1 rounded-lg hover:bg-accentYellow/10 transition">
                             編輯
                         </button>
                     ` : ''}
@@ -628,8 +932,34 @@
             }
         }
 
+        function buildResultCardHTML(data) {
+            return `
+                <div class="space-y-4">
+                    <!-- 核心重點指標：重量與總價並排大字卡片 -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-inputBg border border-borderGray rounded-xl p-3.5 text-center">
+                            <div class="text-xs text-slate-400 mb-1">預估重量</div>
+                            <div class="text-xl sm:text-2xl font-bold font-mono text-slate-100">${data.weightKg.toFixed(3)} <span class="text-xs font-normal text-slate-400">kg</span></div>
+                        </div>
+                        <div class="bg-accentYellow/10 border border-accentYellow/40 rounded-xl p-3.5 text-center">
+                            <div class="text-xs text-accentYellow/90 mb-1">預估總價</div>
+                            <div class="text-xl sm:text-2xl font-bold font-mono text-accentYellow">${data.totalPrice.toFixed(2)} <span class="text-xs font-normal">元</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 詳細規格明細表 -->
+                    <div class="bg-inputBg border border-borderGray rounded-xl divide-y divide-borderGray text-xs sm:text-sm">
+                        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-400">材質 / 密度</span><span class="font-medium text-slate-200">${data.material} (${data.density.toFixed(3)} g/cm³)</span></div>
+                        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-400">材型 / 單位</span><span class="text-slate-200">${data.shapeName}・${data.unitSystem}</span></div>
+                        <div class="px-4 py-2.5 flex justify-between gap-4"><span class="text-slate-400 shrink-0">輸入尺寸</span><span class="font-mono text-slate-200 text-right">${data.dimString}</span></div>
+                        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-400">體積換算</span><span class="font-mono text-slate-200">${data.volumeCm3.toFixed(2)} cm³</span></div>
+                        <div class="px-4 py-2.5 flex justify-between"><span class="text-slate-400">計算單價</span><span class="font-mono text-slate-200">${data.unitPrice.toFixed(2)} 元/kg</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
         function performCalculate() {
-            // 防呆檢查：確保主要尺寸有輸入且大於 0
             let d1 = parseFloat(document.getElementById('dim1')?.value);
             if (isNaN(d1) || d1 <= 0) {
                 alert('請先填寫有效的尺寸數值再進行計算！');
@@ -665,49 +995,51 @@
 
             let shapeNameText = currentShape === 'plate' ? '板材' : (currentShape === 'rod' ? '圓棒' : '管材');
             let unitSystemText = currentUnitSystem === 'metric' ? '公制 (mm)' : '英制 (inch)';
-            let dimString = currentShape === 'plate' ? `長度：${d1.toFixed(2)}，寬度：${d2.toFixed(2)}，厚度：${d3.toFixed(2)}` : (currentShape === 'rod' ? `直徑：${d1.toFixed(2)}，長度：${d2.toFixed(2)}` : `外徑：${d1.toFixed(2)}，內徑：${d2.toFixed(2)}，長度：${d3.toFixed(2)}`);
+            let dimString = currentShape === 'plate' ? `長 ${d1} × 寬 ${d2} × 厚 ${d3}` : (currentShape === 'rod' ? `直徑 ${d1} × 長 ${d2}` : `外徑 ${d1} × 內徑 ${d2} × 長 ${d3}`);
 
-            let fullResultHTML = `
-                單位：${unitSystemText}<br>
-                材型：${shapeNameText}<br>
-                材質：${currentMaterial}<br>
-                密度：${currentDensity.toFixed(3)} g/cm³<br>
-                尺寸：${dimString}<br>
-                體積：${volumeCm3.toFixed(2)} cm³<br>
-                重量：${weightKg.toFixed(3)} 公斤<br>
-                單價：${unitPrice.toFixed(2)} 元/公斤<br>
-                總價：${totalPrice.toFixed(2)} 元
-            `;
-            document.getElementById('resultCard').innerHTML = fullResultHTML;
+            const resultData = {
+                unitSystem: unitSystemText,
+                shapeName: shapeNameText,
+                material: currentMaterial,
+                density: currentDensity,
+                dimString: dimString,
+                volumeCm3: volumeCm3,
+                weightKg: weightKg,
+                unitPrice: unitPrice,
+                totalPrice: totalPrice
+            };
+
+            const renderedHTML = buildResultCardHTML(resultData);
+            document.getElementById('resultCard').innerHTML = renderedHTML;
 
             let now = new Date();
             let timeStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
             
             historyData.unshift({
                 id: Date.now(),
-                summary: `材質：${currentMaterial}\n尺寸：${dimString}`,
-                detail: fullResultHTML,
+                title: `${currentMaterial} (${shapeNameText})`,
+                summary: `${dimString} ｜ ${weightKg.toFixed(3)} kg ｜ ${totalPrice.toFixed(2)} 元`,
+                detailHTML: renderedHTML,
                 time: timeStr
             });
             updateHistoryUI();
-            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         function updateHistoryUI() {
             const list = document.getElementById('historyList');
             document.getElementById('historyCount').innerText = `共 ${historyData.length} 筆`;
             if(historyData.length === 0) {
-                list.innerHTML = `<div class="text-center text-slate-500 py-10 text-sm">尚無歷史紀錄</div>`;
+                list.innerHTML = `<div class="col-span-full text-center text-slate-500 py-12 text-sm">尚無歷史紀錄</div>`;
                 return;
             }
             list.innerHTML = historyData.map(item => `
-                <div onclick="openDetail('${item.id}')" class="bg-cardBg border border-borderGray rounded-2xl p-4 space-y-2 relative cursor-pointer hover:bg-inputBg transition">
-                    <div class="absolute left-0 top-3 bottom-3 w-1 bg-sky-400 rounded-r"></div>
-                    <div class="flex justify-between items-center text-xs text-slate-400 pl-3">
-                        <span class="font-bold text-slate-200">材料成本</span>
-                        <span>${item.time}</span>
+                <div onclick="openDetail('${item.id}')" class="bg-inputBg border border-borderGray rounded-xl p-4 space-y-1.5 relative cursor-pointer hover:border-accentYellow/50 transition">
+                    <div class="absolute left-0 top-3 bottom-3 w-1 bg-accentYellow rounded-r"></div>
+                    <div class="flex justify-between items-center text-xs pl-2.5">
+                        <span class="font-bold text-slate-100">${item.title}</span>
+                        <span class="text-slate-500 font-mono">${item.time}</span>
                     </div>
-                    <div class="text-xs text-slate-300 pl-3 whitespace-pre-line truncate">${item.summary}</div>
+                    <div class="text-xs text-slate-300 font-mono pl-2.5 truncate">${item.summary}</div>
                 </div>
             `).join('');
         }
@@ -715,7 +1047,7 @@
         function openDetail(id) {
             let item = historyData.find(h => h.id == id);
             if(!item) return;
-            document.getElementById('detailContentCard').innerHTML = item.detail;
+            document.getElementById('detailContentCard').innerHTML = item.detailHTML;
             switchView('historyDetailView');
         }
 
@@ -735,7 +1067,12 @@
                 if(priceEl) priceEl.value = '';
             }
 
-            document.getElementById('resultCard').innerHTML = `<div class="text-slate-500">尚未進行計算...</div>`;
+            document.getElementById('resultCard').innerHTML = `
+                <div class="text-slate-500 text-sm text-center py-12 bg-inputBg/60 rounded-xl border border-dashed border-borderGray">
+                    輸入尺寸後點擊「開始計算」<br>
+                    <span class="text-xs text-slate-600 mt-1 block">系統將自動估算體積、重量與總成本</span>
+                </div>
+            `;
         }
 
         renderDimensions();
